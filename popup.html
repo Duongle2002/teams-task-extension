@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Teams Task Sender</title>
+  <style>
+    body {
+      width: 450px;
+      padding: 15px;
+      font-family: Arial, sans-serif;
+    }
+    h3 {
+      margin-top: 0;
+      color: #0078d4;
+    }
+    .info {
+      background: #f0f8ff;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      font-size: 12px;
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #ddd;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: #f5f5f5;
+      border-radius: 5px 5px 0 0;
+      margin-right: 2px;
+      font-size: 11px;
+      color: #0078d4;
+    }
+    .tab.active {
+      background: #0078d4;
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      box-sizing: border-box;
+    }
+    .tts-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+    .tts-item {
+      background: white;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 3px;
+      border: 1px solid #eee;
+    }
+    .tts-item:last-child {
+      margin-bottom: 0;
+    }
+    .tts-name {
+      font-weight: bold;
+      color: #0078d4;
+    }
+    .tts-url {
+      font-size: 10px;
+      color: #666;
+      word-break: break-all;
+    }
+    .tts-actions {
+      margin-top: 5px;
+    }
+    .tts-actions button {
+      padding: 3px 8px;
+      margin-right: 5px;
+      font-size: 10px;
+      background: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .tts-actions button.delete {
+      background: #dc3545;
+    }
+    .settings-section {
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 5px;
+    }
+    .settings-section label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .settings-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .settings-option {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      font-size: 11px;
+    }
+    .settings-option.selected {
+      background: #0078d4;
+      color: white;
+      border-color: #0078d4;
+    }
+    .status-section {
+      background: #f0f0f0;
+      padding: 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-bottom: 10px;
+    }
+    .status-item {
+      margin-bottom: 5px;
+    }
+    .status-item:last-child {
+      margin-bottom: 0;
+    }
+    button {
+      background: #0078d4;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #106ebe;
+      color: white;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .small-button {
+      width: auto;
+      padding: 5px 10px;
+      margin-top: 5px;
+    }
+    #status {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+    .info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    
+    /* Log Tab Styles */
+    .log-header {
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .log-header h4 {
+      margin: 0 0 5px 0;
+      color: #0078d4;
+      font-size: 14px;
+    }
+    .log-date-group {
+      margin-bottom: 20px;
+      background: white;
+      border-radius: 5px;
+      padding: 10px;
+      border: 1px solid #eee;
+    }
+    .log-date-group h5 {
+      margin: 0 0 10px 0;
+      color: #333;
+      font-size: 12px;
+      background: #f8f9fa;
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+    .log-entry {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #f8f9fa;
+      border-radius: 3px;
+      border-left: 3px solid #0078d4;
+    }
+    .log-entry:last-child {
+      margin-bottom: 0;
+    }
+    .log-entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 10px;
+    }
+    .log-time {
+      color: #666;
+    }
+    .log-tts {
+      color: #0078d4;
+      font-weight: bold;
+    }
+    .log-status {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: bold;
+    }
+    .status-hoàn thành {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status-tạm-dừng {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-đang-làm {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    .log-task-title {
+      font-weight: bold;
+      color: #333;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    .log-task-desc {
+      color: #666;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    .text-muted {
+      color: #6c757d;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h3>🚀 Teams Task Sender</h3>
+  
+  <div class="info">
+    <strong>Hệ thống gửi task tự động cho thực tập sinh</strong><br>
+    Monitor Google Sheets và tự động gửi task mới cho từng TTS.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tts">👥 Quản lý TTS</button>
+    <button class="tab" data-tab="settings">⚙️ Cài đặt</button>
+    <button class="tab" data-tab="status">📊 Trạng thái</button>
+    <button class="tab" data-tab="tasks">📋 Task mới</button>
+    <button class="tab" data-tab="manual">📝 Thủ công</button>
+    <button class="tab" data-tab="log">📋 Log</button>
+    <button class="tab" data-tab="debug">🐛 Debug</button>
+  </div>
+
+  <!-- TTS Management Tab -->
+  <div id="tts-tab" class="tab-content active">
+    <div class="input-group">
+      <label for="ttsName">Tên thực tập sinh:</label>
+      <input type="text" id="ttsName" placeholder="Nhập tên TTS..." />
+    </div>
+    <div class="input-group">
+      <label for="ttsSheetsUrl">Google Sheets URL:</label>
+      <input type="url" id="ttsSheetsUrl" placeholder="https://docs.google.com/spreadsheets/d/..." />
+    </div>
+    <div class="input-group">
+      <label for="ttsSheetName">Tên Sheet (mặc định: Sheet1):</label>
+      <input type="text" id="ttsSheetName" placeholder="Sheet1" value="Sheet1" />
+    </div>
+    <div class="input-group">
+      <label style="display: flex; align-items: center; cursor: pointer;">
+        <input type="checkbox" id="usePublicSheet" style="width: auto; margin-right: 8px;" />
+        <span>📋 Sử dụng Sheet công khai (không cần API Key)</span>
+      </label>
+      <div style="font-size: 10px; color: #666; margin-top: 5px;">
+        💡 <strong>Lưu ý:</strong> Nếu chọn tùy chọn này, Google Sheet phải được chia sẻ công khai với quyền "Anyone with the link can view"
+      </div>
+    </div>
+    <button class="small-button" id="addTTSBtn">➕ Thêm TTS</button>
+    
+    <div class="tts-list" id="ttsList">
+      <!-- TTS items will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div id="settings-tab" class="tab-content">
+    <div class="settings-section">
+      <label>Tự động kiểm tra:</label>
+      <div class="settings-options">
+        <div class="settings-option selected" data-setting="autoCheck" data-value="enabled">Bật</div>
+        <div class="settings-option" data-setting="autoCheck" data-value="disabled">Tắt</div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <label>Khoảng thời gian check:</label>
+      <select id="checkInterval">
+        <option value="300000">5 phút</option>
+        <option value="600000">10 phút</option>
+        <option value="900000">15 phút</option>
+        <option value="1800000">30 phút</option>
+      </select>
+    </div>
+    
+    <div class="settings-section">
+      <label>Tự động gửi task:</label>
+      <div class="settings-options">
+        <div class="settings-option selected" data-setting="autoSend" data-value="enabled">Bật</div>
+        <div class="settings-option" data-setting="autoSend" data-value="disabled">Tắt</div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <label>Ghi log task:</label>
+      <div class="settings-options">
+        <div class="settings-option selected" data-setting="logging" data-value="enabled">Bật</div>
+        <div class="settings-option" data-setting="logging" data-value="disabled">Tắt</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Tab -->
+  <div id="status-tab" class="tab-content">
+    <div class="status-section" id="statusInfo">
+      <div class="status-item">🔄 Đang tải trạng thái...</div>
+    </div>
+    <button id="refreshStatusBtn">🔄 Làm mới trạng thái</button>
+    <button id="checkBackgroundBtn">🔍 Kiểm tra Background Script</button>
+    <button id="debugMonitoringBtn">🐛 Debug Monitoring</button>
+    <button id="manualCheckBtn">📤 Check Task Mới Ngay</button>
+    <button id="resetKnownTasksBtn">🔄 Reset Known Tasks</button>
+  </div>
+
+  <!-- Tasks Tab -->
+  <div id="tasks-tab" class="tab-content">
+    <div class="info">
+      <strong>Thông tin task mới</strong><br>
+      Hiển thị chi tiết về các task mới được tìm thấy gần đây.
+    </div>
+    <div id="tasksInfo" class="status-section">
+      <div class="status-item">🔄 Đang tải thông tin task...</div>
+    </div>
+    <button id="refreshTasksBtn">🔄 Làm mới task</button>
+  </div>
+
+  <!-- Manual Tab -->
+  <div id="manual-tab" class="tab-content">
+    <div class="info">
+      <strong>Kiểm tra thủ công</strong><br>
+      Nhấn nút bên dưới để kiểm tra task mới cho tất cả TTS.
+    </div>
+    <div class="input-group">
+      <label for="apiKeyInput">Google Sheets API Key:</label>
+      <input type="text" id="apiKeyInput" placeholder="Nhập Google Sheets API Key..." />
+      <div style="font-size: 10px; color: #666; margin-top: 5px;">
+        💡 <strong>Hướng dẫn lấy API Key:</strong><br>
+        1. Truy cập <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a><br>
+        2. Tạo project mới hoặc chọn project có sẵn<br>
+        3. Enable Google Sheets API<br>
+        4. Tạo API Key và paste vào ô trên
+      </div>
+      <div id="apiKeyWarning" style="font-size: 11px; color: #d32f2f; margin-top: 5px; padding: 5px; background: #ffebee; border-radius: 3px; display: none;">
+        ⚠️ <strong>Lưu ý:</strong> API Key hiện tại không hợp lệ. Vui lòng nhập API Key hợp lệ để sử dụng tính năng đọc Google Sheets.
+      </div>
+    </div>
+    
+    
+    
+    <button id="manualCheckBtn">🔍 Kiểm tra task mới</button>
+    <button id="testSheetsBtn">🧪 Test Google Sheets</button>
+    <button id="testApiKeyBtn">🔑 Test API Key</button>
+    <button id="printTasksBtn">📋 In ra task</button>
+    <button id="clearLogsBtn">🗑️ Xóa log</button>
+    <!-- Troubleshooting Section -->
+    <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px; padding: 10px; margin: 10px 0; font-size: 11px;">
+      <strong>🔧 Khắc phục sự cố API Key:</strong><br>
+      <strong>Nếu API Key không hoạt động:</strong><br>
+      1. ✅ <strong>Kiểm tra Google Sheets API đã được enable chưa:</strong><br>
+         &nbsp;&nbsp;&nbsp;• Vào <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank">Google Sheets API</a><br>
+         &nbsp;&nbsp;&nbsp;• Nhấn "Enable" nếu chưa enable<br>
+      2. ✅ <strong>Kiểm tra API Key có đúng format không:</strong><br>
+         &nbsp;&nbsp;&nbsp;• Format: AIzaSy... (39 ký tự)<br>
+         &nbsp;&nbsp;&nbsp;• Không có khoảng trắng thừa<br>
+      3. ✅ <strong>Kiểm tra Google Sheets quyền truy cập:</strong><br>
+         &nbsp;&nbsp;&nbsp;• Mở Google Sheets<br>
+         &nbsp;&nbsp;&nbsp;• Nhấn "Share" → "Anyone with the link" → "Viewer"<br>
+      4. ✅ <strong>Test API Key trước khi sử dụng:</strong><br>
+         &nbsp;&nbsp;&nbsp;• Nhập API Key vào ô trên<br>
+         &nbsp;&nbsp;&nbsp;• Nhấn "🔑 Test API Key"<br>
+    </div>
+    
+    <!-- Step-by-step Guide -->
+    <div style="background: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 5px; padding: 10px; margin: 10px 0; font-size: 11px;">
+      <strong>📋 Hướng dẫn chi tiết tạo API Key:</strong><br>
+      <strong>Bước 1: Tạo Google Cloud Project</strong><br>
+      &nbsp;&nbsp;&nbsp;1. Truy cập <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a><br>
+      &nbsp;&nbsp;&nbsp;2. Nhấn "Select a project" → "New Project"<br>
+      &nbsp;&nbsp;&nbsp;3. Đặt tên project và nhấn "Create"<br>
+      <strong>Bước 2: Enable Google Sheets API</strong><br>
+      &nbsp;&nbsp;&nbsp;1. Vào <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank">Google Sheets API</a><br>
+      &nbsp;&nbsp;&nbsp;2. Nhấn "Enable"<br>
+      <strong>Bước 3: Tạo API Key</strong><br>
+      &nbsp;&nbsp;&nbsp;1. Vào <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Credentials</a><br>
+      &nbsp;&nbsp;&nbsp;2. Nhấn "Create Credentials" → "API Key"<br>
+      &nbsp;&nbsp;&nbsp;3. Copy API Key (bắt đầu bằng AIzaSy...)<br>
+      <strong>Bước 4: Cấu hình Google Sheets</strong><br>
+      &nbsp;&nbsp;&nbsp;1. Mở Google Sheets của bạn<br>
+      &nbsp;&nbsp;&nbsp;2. Nhấn "Share" (góc trên bên phải)<br>
+      &nbsp;&nbsp;&nbsp;3. Chọn "Anyone with the link" → "Viewer"<br>
+      &nbsp;&nbsp;&nbsp;4. Nhấn "Done"<br>
+    </div>
+    <!-- Debug Info -->
+    <div id="debugInfo" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 10px; margin-top: 10px; font-size: 10px; display: none;">
+      <strong>🐛 Debug Info:</strong><br>
+      <div id="debugContent"></div>
+    </div>
+  </div>
+
+  <!-- Log Tab -->
+  <div id="log-tab" class="tab-content">
+    <div class="info">
+      <strong>📋 Log Task Đã Gửi</strong><br>
+      Hiển thị danh sách các task đã được gửi cho từng TTS để dễ dàng quản lý và theo dõi.
+    </div>
+    
+    <div style="background: #e8f5e8; border: 1px solid #4caf50; border-radius: 5px; padding: 10px; margin: 10px 0; font-size: 11px;">
+      <strong>💡 Tính năng:</strong><br>
+      • 📊 Hiển thị task đã gửi theo ngày<br>
+      • 👤 Phân loại theo TTS<br>
+      • 📝 Chi tiết task và mô tả<br>
+      • 🕐 Thời gian gửi chính xác<br>
+      • 🗑️ Xóa log khi cần thiết
+    </div>
+    
+    <button id="refreshLogBtn" class="small-button">🔄 Làm mới log</button>
+    <button id="clearLogBtn" class="small-button">🗑️ Xóa tất cả log</button>
+    <button id="exportLogBtn" class="small-button">📤 Xuất log</button>
+    
+    <div id="sentTasksLogContainer" style="margin-top: 15px; max-height: 400px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px; background: #f9f9f9;">
+      <p class="text-muted">🔄 Đang tải log...</p>
+    </div>
+  </div>
+
+  <!-- Debug Tab -->
+  <div id="debug-tab" class="tab-content">
+    <div class="info">
+      <strong>Debug và In Task</strong><br>
+      Hiển thị chi tiết các task đọc được từ Google Sheets và thông tin debug.
+    </div>
+    
+    <div style="background: #e8f5e8; border: 1px solid #4caf50; border-radius: 5px; padding: 10px; margin: 10px 0; font-size: 11px;">
+      <strong>💡 Lưu ý:</strong> API Key sẽ được tự động copy từ tab "Thủ công" khi chuyển sang tab này. 
+      Nếu API Key không có sẵn, hãy nhập vào tab "Thủ công" trước, hoặc sử dụng nút "Copy API Key" bên dưới.
+    </div>
+    
+    <div class="input-group">
+      <label for="debugApiKeyInput">Google Sheets API Key:</label>
+      <input type="text" id="debugApiKeyInput" placeholder="Nhập Google Sheets API Key..." />
+      <button id="copyApiKeyBtn" style="margin-top: 5px; padding: 5px 10px; font-size: 10px; background: #0078d4; color: white; border: none; border-radius: 3px; cursor: pointer;">📋 Copy API Key từ tab "Thủ công"</button>
+    </div>
+    
+    <div class="input-group">
+      <label for="debugSpreadsheetId">Spreadsheet ID:</label>
+      <input type="text" id="debugSpreadsheetId" placeholder="Nhập Spreadsheet ID..." />
+    </div>
+    
+    <div class="input-group">
+      <label for="debugSheetName">Sheet Name:</label>
+      <input type="text" id="debugSheetName" placeholder="Sheet1" value="Sheet1" />
+    </div>
+    
+    <div class="input-group">
+      <label style="display: flex; align-items: center; cursor: pointer;">
+        <input type="checkbox" id="debugUsePublicSheet" style="width: auto; margin-right: 8px;" />
+        <span>📋 Sử dụng Sheet công khai (không cần API Key)</span>
+      </label>
+      <div style="font-size: 10px; color: #666; margin-top: 5px;">
+        💡 <strong>Lưu ý:</strong> Nếu chọn tùy chọn này, Google Sheet phải được chia sẻ công khai với quyền "Anyone with the link can view"
+      </div>
+    </div>
+    
+    <button id="debugPrintTasksBtn">📋 In ra task từ Sheet</button>
+    <button id="debugTestConnectionBtn">🔗 Test kết nối</button>
+    
+    <div id="debugResults" class="status-section" style="margin-top: 15px;">
+      <div class="status-item">🔄 Sẵn sàng debug...</div>
+    </div>
+  </div>
+  
+  <div id="status"></div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
